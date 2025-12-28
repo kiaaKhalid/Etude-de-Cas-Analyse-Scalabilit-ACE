@@ -1,0 +1,64 @@
+type Query {
+    """Retrieves a booking by its unique identifier"""
+    getBooking(bookingId: ID!): Booking
+    
+    """Retrieves all bookings in the system"""
+    getAllBookings: [Booking]
+}
+
+type Mutation {
+    """Creates a new booking for a guest and room"""
+    createBooking(bookingInput: BookingInput!, guestId: ID!, roomId: ID!): Booking
+    
+    """Updates an existing booking with new details"""
+    updateBooking(bookingId: ID!, bookingInput: BookingInput!): Booking
+    
+    """Deletes a booking from the system"""
+    deleteBooking(bookingId: ID!): Boolean
+}
+
+"""
+Guest entity representing a hotel customer.
+@author KIAA Khalid
+"""
+type Guest {
+    guestId: ID
+    lastName: String
+    firstName: String
+    emailAddress: String
+    phoneNumber: String
+}
+
+"""
+Room entity representing a hotel accommodation unit.
+@author KIAA Khalid
+"""
+type Room {
+    roomId: ID
+    roomType: String
+    pricePerNight: Float
+    isAvailable: Boolean
+}
+
+"""
+Booking entity representing a hotel reservation.
+Links a guest to a room for a specific date range.
+@author KIAA Khalid
+"""
+type Booking {
+    bookingId: ID
+    guest: Guest
+    room: Room
+    checkInDate: String
+    checkOutDate: String
+    specialRequests: String
+}
+
+"""
+Input type for creating or updating bookings.
+"""
+input BookingInput {
+    checkInDate: String
+    checkOutDate: String
+    specialRequests: String
+}

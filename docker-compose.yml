@@ -1,0 +1,30 @@
+version: '3.8'
+
+# ==============================================================================
+# Docker Compose Configuration for API Scalability Analysis
+# Author: KIAA Khalid
+# ==============================================================================
+
+services:
+  # MySQL Database Service
+  mysql-database:
+    image: mysql:8.0
+    container_name: api_analysis_db
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: hotel_db
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - api-network
+
+networks:
+  api-network:
+    driver: bridge
+
+volumes:
+  mysql_data:

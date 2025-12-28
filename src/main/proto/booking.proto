@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.kiaa.apianalysis.grpc";
+option java_outer_classname = "BookingProto";
+
+/**
+ * gRPC service definition for hotel booking operations.
+ * 
+ * This service provides high-performance RPC operations for managing
+ * hotel bookings. It is part of the API scalability and performance
+ * comparison study by KIAA Khalid.
+ * 
+ * @author KIAA Khalid
+ * @version 1.0
+ */
+service BookingServiceGrpc {
+  // Creates a new booking for a guest and room
+  rpc CreateBooking (CreateBookingRequest) returns (BookingResponse);
+  
+  // Retrieves a booking by its unique identifier
+  rpc GetBooking (GetBookingRequest) returns (BookingResponse);
+  
+  // Updates an existing booking with new details
+  rpc UpdateBooking (UpdateBookingRequest) returns (BookingResponse);
+  
+  // Deletes a booking from the system
+  rpc DeleteBooking (DeleteBookingRequest) returns (DeleteBookingResponse);
+}
+
+// Request message for creating a new booking
+message CreateBookingRequest {
+  string checkInDate = 1;      // Check-in date in YYYY-MM-DD format
+  string checkOutDate = 2;     // Check-out date in YYYY-MM-DD format
+  string specialRequests = 3;  // Special requests from the guest
+  int64 guestId = 4;           // Unique identifier of the guest
+  int64 roomId = 5;            // Unique identifier of the room
+}
+
+// Request message for retrieving a booking
+message GetBookingRequest {
+  int64 bookingId = 1;  // Unique identifier of the booking
+}
+
+// Request message for updating a booking
+message UpdateBookingRequest {
+  int64 bookingId = 1;          // Unique identifier of the booking to update
+  string checkInDate = 2;       // New check-in date
+  string checkOutDate = 3;      // New check-out date
+  string specialRequests = 4;   // Updated special requests
+}
+
+// Request message for deleting a booking
+message DeleteBookingRequest {
+  int64 bookingId = 1;  // Unique identifier of the booking to delete
+}
+
+// Response message for delete operations
+message DeleteBookingResponse {
+  bool isSuccess = 1;  // Indicates if deletion was successful
+}
+
+// Response message containing booking details
+message BookingResponse {
+  int64 bookingId = 1;          // Unique identifier of the booking
+  GuestResponse guest = 2;      // Guest information
+  RoomResponse room = 3;        // Room information
+  string checkInDate = 4;       // Check-in date
+  string checkOutDate = 5;      // Check-out date
+  string specialRequests = 6;   // Special requests
+}
+
+// Guest information in booking response
+message GuestResponse {
+  int64 guestId = 1;        // Unique identifier of the guest
+  string lastName = 2;      // Last name of the guest
+  string firstName = 3;     // First name of the guest
+  string emailAddress = 4;  // Email address
+  string phoneNumber = 5;   // Phone number
+}
+
+// Room information in booking response
+message RoomResponse {
+  int64 roomId = 1;          // Unique identifier of the room
+  string roomType = 2;       // Type of room (Single, Double, Suite)
+  double pricePerNight = 3;  // Price per night
+  bool isAvailable = 4;      // Availability status
+}
