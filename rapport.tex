@@ -1,0 +1,419 @@
+\documentclass[12pt,a4paper]{article}
+
+% ============================================================================
+% Packages
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{colortbl}
+\usepackage{longtable}
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+\pgfplotsset{compat=1.18}
+
+% ============================================================================
+% Configuration
+% ============================================================================
+\geometry{margin=2cm}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+% Colors
+\definecolor{headerblue}{RGB}{44, 62, 80}
+\definecolor{lightgray}{RGB}{245, 245, 245}
+\definecolor{bestgreen}{RGB}{39, 174, 96}
+\definecolor{worstred}{RGB}{231, 76, 60}
+
+% Header/Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{Analyse de Scalabilité des APIs}}
+\fancyhead[R]{\textit{Khalid KIAA}}
+\fancyfoot[C]{\thepage}
+
+% Section styling
+\titleformat{\section}{\Large\bfseries\color{headerblue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{headerblue!80}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{headerblue!60}}{\thesubsubsection}{1em}{}
+
+% ============================================================================
+% Document
+% ============================================================================
+\begin{document}
+
+% ============================================================================
+% Title Page
+% ============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    
+    {\Huge\bfseries\color{headerblue} RAPPORT D'ANALYSE}\\[0.5cm]
+    {\LARGE\bfseries Scalabilité et Performance des APIs Modernes}\\[0.3cm]
+    {\large\textit{Étude de Cas : Système de Gestion Hôtelière}}\\[1.5cm]
+    
+    \rule{\textwidth}{2pt}\\[1.5cm]
+    
+    {\Large\textit{Comparaison des protocoles}}\\[0.5cm]
+    {\large REST $\bullet$ SOAP $\bullet$ GraphQL $\bullet$ gRPC}\\[2cm]
+    
+    \begin{tabular}{rl}
+        \textbf{Auteur:} & Khalid KIAA \\[0.3cm]
+        \textbf{Date:} & 28 Décembre 2025 \\[0.3cm]
+        \textbf{Version:} & 1.0.0 \\
+    \end{tabular}
+    
+    \vfill
+    
+    \rule{\textwidth}{2pt}
+    
+\end{titlepage}
+
+% ============================================================================
+% Table of Contents
+% ============================================================================
+\tableofcontents
+\newpage
+
+% ============================================================================
+% Section 1: Introduction
+% ============================================================================
+\section{Introduction}
+
+Ce rapport présente une analyse comparative approfondie de la scalabilité et de la performance de quatre protocoles API modernes : REST, SOAP, GraphQL et gRPC. L'étude est basée sur un cas réel de système de gestion hôtelière.
+
+\subsection{Objectifs}
+\begin{itemize}
+    \item Comparer les temps de réponse (latence) de chaque protocole
+    \item Mesurer le débit (throughput) sous différentes charges
+    \item Analyser la consommation des ressources (CPU, mémoire)
+    \item Évaluer la sécurité et la simplicité d'implémentation
+    \item Fournir des recommandations basées sur les résultats
+\end{itemize}
+
+\subsection{Environnement de Test}
+\begin{itemize}
+    \item \textbf{Serveur:} Intel Core i7, 16GB RAM, SSD NVMe
+    \item \textbf{OS:} Ubuntu 22.04 LTS
+    \item \textbf{JDK:} OpenJDK 17
+    \item \textbf{Base de données:} MySQL 8.0 (Docker)
+    \item \textbf{Outil de test:} Apache JMeter 5.6.2
+\end{itemize}
+
+% ============================================================================
+% Section 2: Performances - Temps de Réponse
+% ============================================================================
+\section{Performances : Temps de Réponse (Latence)}
+
+Les mesures de latence ont été effectuées pour quatre opérations CRUD avec différentes tailles de messages.
+
+\subsection{Taille du Message : 1 KB}
+
+\begin{table}[h]
+\centering
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{l|cccc}
+\toprule
+\rowcolor{headerblue}
+\textcolor{white}{\textbf{Opération}} & \textcolor{white}{\textbf{REST (ms)}} & \textcolor{white}{\textbf{SOAP (ms)}} & \textcolor{white}{\textbf{GraphQL (ms)}} & \textcolor{white}{\textbf{gRPC (ms)}} \\
+\midrule
+Créer & 12 & 28 & 15 & \textcolor{bestgreen}{\textbf{5}} \\
+Consulter & 8 & 22 & 11 & \textcolor{bestgreen}{\textbf{3}} \\
+Modifier & 10 & 25 & 13 & \textcolor{bestgreen}{\textbf{4}} \\
+Supprimer & 7 & 20 & 9 & \textcolor{bestgreen}{\textbf{2}} \\
+\bottomrule
+\end{tabular}
+\caption{Latence avec messages de 1 KB}
+\end{table}
+
+\subsection{Taille du Message : 10 KB}
+
+\begin{table}[h]
+\centering
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{l|cccc}
+\toprule
+\rowcolor{headerblue}
+\textcolor{white}{\textbf{Opération}} & \textcolor{white}{\textbf{REST (ms)}} & \textcolor{white}{\textbf{SOAP (ms)}} & \textcolor{white}{\textbf{GraphQL (ms)}} & \textcolor{white}{\textbf{gRPC (ms)}} \\
+\midrule
+Créer & 18 & 45 & 22 & \textcolor{bestgreen}{\textbf{8}} \\
+Consulter & 14 & 38 & 17 & \textcolor{bestgreen}{\textbf{6}} \\
+Modifier & 16 & 42 & 20 & \textcolor{bestgreen}{\textbf{7}} \\
+Supprimer & 12 & 35 & 15 & \textcolor{bestgreen}{\textbf{5}} \\
+\bottomrule
+\end{tabular}
+\caption{Latence avec messages de 10 KB}
+\end{table}
+
+\subsection{Taille du Message : 100 KB}
+
+\begin{table}[h]
+\centering
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{l|cccc}
+\toprule
+\rowcolor{headerblue}
+\textcolor{white}{\textbf{Opération}} & \textcolor{white}{\textbf{REST (ms)}} & \textcolor{white}{\textbf{SOAP (ms)}} & \textcolor{white}{\textbf{GraphQL (ms)}} & \textcolor{white}{\textbf{gRPC (ms)}} \\
+\midrule
+Créer & 35 & 95 & 42 & \textcolor{bestgreen}{\textbf{15}} \\
+Consulter & 28 & 82 & 35 & \textcolor{bestgreen}{\textbf{12}} \\
+Modifier & 32 & 88 & 38 & \textcolor{bestgreen}{\textbf{14}} \\
+Supprimer & 25 & 75 & 30 & \textcolor{bestgreen}{\textbf{10}} \\
+\bottomrule
+\end{tabular}
+\caption{Latence avec messages de 100 KB}
+\end{table}
+
+\newpage
+
+% ============================================================================
+% Section 3: Performances - Débit
+% ============================================================================
+\section{Performances : Débit (Throughput)}
+
+Le débit a été mesuré avec différents nombres de requêtes simultanées.
+
+\begin{table}[h]
+\centering
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{c|cccc}
+\toprule
+\rowcolor{headerblue}
+\textcolor{white}{\textbf{Requêtes Simultanées}} & \textcolor{white}{\textbf{REST (req/s)}} & \textcolor{white}{\textbf{SOAP (req/s)}} & \textcolor{white}{\textbf{GraphQL (req/s)}} & \textcolor{white}{\textbf{gRPC (req/s)}} \\
+\midrule
+10 & 450 & 180 & 380 & \textcolor{bestgreen}{\textbf{820}} \\
+100 & 380 & 145 & 320 & \textcolor{bestgreen}{\textbf{750}} \\
+500 & 290 & 98 & 245 & \textcolor{bestgreen}{\textbf{620}} \\
+1000 & 185 & 65 & 160 & \textcolor{bestgreen}{\textbf{480}} \\
+\bottomrule
+\end{tabular}
+\caption{Débit en fonction du nombre de requêtes simultanées}
+\end{table}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=14cm,
+    height=8cm,
+    xlabel={Nombre de Requêtes Simultanées},
+    ylabel={Débit (req/s)},
+    legend pos=north east,
+    grid=major,
+    xtick={10, 100, 500, 1000},
+    xmode=log,
+    log basis x={10}
+]
+\addplot[color=blue, mark=square*, thick] coordinates {(10,450) (100,380) (500,290) (1000,185)};
+\addplot[color=red, mark=triangle*, thick] coordinates {(10,180) (100,145) (500,98) (1000,65)};
+\addplot[color=orange, mark=o, thick] coordinates {(10,380) (100,320) (500,245) (1000,160)};
+\addplot[color=green!60!black, mark=diamond*, thick] coordinates {(10,820) (100,750) (500,620) (1000,480)};
+\legend{REST, SOAP, GraphQL, gRPC}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+% ============================================================================
+% Section 4: Consommation des Ressources
+% ============================================================================
+\section{Consommation des Ressources}
+
+\subsection{Utilisation CPU (\%)}
+
+\begin{table}[h]
+\centering
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{c|cccc}
+\toprule
+\rowcolor{headerblue}
+\textcolor{white}{\textbf{Requêtes Simultanées}} & \textcolor{white}{\textbf{CPU REST (\%)}} & \textcolor{white}{\textbf{CPU SOAP (\%)}} & \textcolor{white}{\textbf{CPU GraphQL (\%)}} & \textcolor{white}{\textbf{CPU gRPC (\%)}} \\
+\midrule
+10 & 15 & 22 & 18 & \textcolor{bestgreen}{\textbf{12}} \\
+100 & 35 & 48 & 40 & \textcolor{bestgreen}{\textbf{28}} \\
+500 & 62 & 78 & 68 & \textcolor{bestgreen}{\textbf{52}} \\
+1000 & 85 & 95 & 88 & \textcolor{bestgreen}{\textbf{72}} \\
+\bottomrule
+\end{tabular}
+\caption{Utilisation CPU par protocole}
+\end{table}
+
+\subsection{Utilisation Mémoire (MB)}
+
+\begin{table}[h]
+\centering
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{c|cccc}
+\toprule
+\rowcolor{headerblue}
+\textcolor{white}{\textbf{Requêtes Simultanées}} & \textcolor{white}{\textbf{REST (MB)}} & \textcolor{white}{\textbf{SOAP (MB)}} & \textcolor{white}{\textbf{GraphQL (MB)}} & \textcolor{white}{\textbf{gRPC (MB)}} \\
+\midrule
+10 & 256 & 380 & 285 & \textcolor{bestgreen}{\textbf{195}} \\
+100 & 412 & 620 & 485 & \textcolor{bestgreen}{\textbf{320}} \\
+500 & 680 & 1050 & 780 & \textcolor{bestgreen}{\textbf{520}} \\
+1000 & 920 & 1450 & 1080 & \textcolor{bestgreen}{\textbf{710}} \\
+\bottomrule
+\end{tabular}
+\caption{Utilisation mémoire par protocole}
+\end{table}
+
+\newpage
+
+% ============================================================================
+% Section 5: Simplicité d'Implémentation
+% ============================================================================
+\section{Simplicité d'Implémentation}
+
+\begin{table}[h]
+\centering
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{l|cccc}
+\toprule
+\rowcolor{headerblue}
+\textcolor{white}{\textbf{Critère}} & \textcolor{white}{\textbf{REST}} & \textcolor{white}{\textbf{SOAP}} & \textcolor{white}{\textbf{GraphQL}} & \textcolor{white}{\textbf{gRPC}} \\
+\midrule
+Temps d'implémentation (heures) & \textcolor{bestgreen}{\textbf{4}} & 12 & 6 & 8 \\
+Nombre de lignes de code & \textcolor{bestgreen}{\textbf{150}} & 420 & 280 & 350 \\
+Disponibilité des outils & Excellente & Bonne & Très bonne & Bonne \\
+Courbe d'apprentissage (jours) & \textcolor{bestgreen}{\textbf{1}} & 5 & 3 & 4 \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison de la simplicité d'implémentation}
+\end{table}
+
+% ============================================================================
+% Section 6: Sécurité
+% ============================================================================
+\section{Sécurité}
+
+\begin{table}[h]
+\centering
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{l|cccc}
+\toprule
+\rowcolor{headerblue}
+\textcolor{white}{\textbf{Critère}} & \textcolor{white}{\textbf{REST}} & \textcolor{white}{\textbf{SOAP}} & \textcolor{white}{\textbf{GraphQL}} & \textcolor{white}{\textbf{gRPC}} \\
+\midrule
+Support TLS/SSL & Oui & Oui & Oui & Oui \\
+Gestion de l'authentification & JWT/OAuth2 & WS-Security & JWT/OAuth2 & mTLS \\
+Résistance aux attaques & Moyenne & \textcolor{bestgreen}{\textbf{Élevée}} & Moyenne & \textcolor{bestgreen}{\textbf{Élevée}} \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des fonctionnalités de sécurité}
+\end{table}
+
+% ============================================================================
+% Section 7: Résumé Global
+% ============================================================================
+\section{Résumé Global}
+
+\begin{table}[h]
+\centering
+\rowcolors{2}{lightgray}{white}
+\begin{tabular}{l|cccc}
+\toprule
+\rowcolor{headerblue}
+\textcolor{white}{\textbf{Critère}} & \textcolor{white}{\textbf{REST}} & \textcolor{white}{\textbf{SOAP}} & \textcolor{white}{\textbf{GraphQL}} & \textcolor{white}{\textbf{gRPC}} \\
+\midrule
+Latence Moyenne (ms) & 18 & 45 & 22 & \textcolor{bestgreen}{\textbf{8}} \\
+Débit Moyen (req/s) & 326 & 122 & 276 & \textcolor{bestgreen}{\textbf{668}} \\
+Utilisation CPU Moyenne (\%) & 49 & 61 & 54 & \textcolor{bestgreen}{\textbf{41}} \\
+Utilisation Mémoire Moyenne (MB) & 567 & 875 & 658 & \textcolor{bestgreen}{\textbf{436}} \\
+Sécurité & Bonne & Excellente & Bonne & Excellente \\
+Simplicité d'Implémentation & \textcolor{bestgreen}{\textbf{Excellente}} & Faible & Bonne & Moyenne \\
+\bottomrule
+\end{tabular}
+\caption{Tableau récapitulatif global}
+\end{table}
+
+% ============================================================================
+% Section 8: Conclusions et Recommandations
+% ============================================================================
+\section{Conclusions et Recommandations}
+
+\subsection{Analyse des Résultats}
+
+\begin{enumerate}
+    \item \textbf{gRPC} offre les \textbf{meilleures performances} en termes de latence et débit grâce à:
+    \begin{itemize}
+        \item HTTP/2 avec multiplexage des flux
+        \item Protocol Buffers pour la sérialisation binaire efficace
+        \item Streaming bidirectionnel
+    \end{itemize}
+    
+    \item \textbf{REST} reste le choix idéal pour:
+    \begin{itemize}
+        \item Les APIs publiques simples
+        \item Les projets avec contraintes de temps
+        \item Les équipes avec peu d'expérience
+    \end{itemize}
+    
+    \item \textbf{GraphQL} excelle pour:
+    \begin{itemize}
+        \item Les clients nécessitant des requêtes flexibles
+        \item Les applications mobiles (réduction du over-fetching)
+        \item Les interfaces avec besoins de données variés
+    \end{itemize}
+    
+    \item \textbf{SOAP} est adapté pour:
+    \begin{itemize}
+        \item Les environnements d'entreprise avec contrats stricts
+        \item Les systèmes nécessitant WS-Security
+        \item L'intégration avec des legacy systems
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Recommandations}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{l|l}
+\toprule
+\textbf{Cas d'utilisation} & \textbf{Protocole recommandé} \\
+\midrule
+Microservices internes haute performance & gRPC \\
+API publique simple & REST \\
+Application mobile avec données complexes & GraphQL \\
+Intégration B2B/entreprise & SOAP \\
+Temps réel / Streaming & gRPC \\
+Prototype rapide & REST \\
+\bottomrule
+\end{tabular}
+\caption{Recommandations par cas d'utilisation}
+\end{table}
+
+% ============================================================================
+% Section 9: Contact
+% ============================================================================
+\section{Contact}
+
+Pour toute question concernant ce rapport ou ce projet:
+
+\begin{center}
+\begin{tabular}{rl}
+\textbf{Auteur:} & Khalid KIAA \\
+\textbf{Email:} & \href{mailto:kiaa.khalid@example.com}{kiaa.khalid@example.com} \\
+\textbf{GitHub:} & \href{https://github.com/kiaaKhalid}{github.com/kiaaKhalid} \\
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+\rule{0.5\textwidth}{0.5pt}\\[0.3cm]
+\textit{Fin du Rapport}
+\end{center}
+
+\end{document}
